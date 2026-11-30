@@ -37,6 +37,7 @@ something in the text doesn't match the code, trust the code and let me know.
 (the nRF52840 Plus version)
 * A LiPo if you want to carry it around. Mine is a 3.7 V 700 mAh cell.
 * The [enclosure on Printables](https://www.printables.com/model/1843008-enclosure-for-xiao-147-ips-touch-display-esp32nrf5)
+* The enclosure I made for a 700mAh battery [enclosure on MakerWorld](https://makerworld.com/en/models/3713691-nrf52480-1-47-ips-shell)
 by *add the designer's name here*, if you want a case. It's the one in the
 photo.
 * Your own Plus+, and your device material (next section)
