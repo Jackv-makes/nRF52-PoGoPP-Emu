@@ -1,5 +1,5 @@
 // Screen layout for the XIAO 1.47" touch display build. See pp_ui147.h.
-#if defined(PP_BOARD_DISPLAY147) || defined(PP_UI_HOST_TEST)
+#if defined(PP_BOARD_DISPLAY147) || defined(PP_BOARD_MESHPOCKET) || defined(PP_UI_HOST_TEST)
 #include "pp_ui147.h"
 
 #include <string.h>

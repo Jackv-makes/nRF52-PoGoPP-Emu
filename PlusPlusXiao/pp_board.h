@@ -81,8 +81,9 @@ static constexpr int8_t PP_BOARD_TX_POWER_DBM = 8;
 // sheet: "An integrated DC/DC converter").
 static constexpr bool PP_BOARD_DCDC_REG1 = true;
 // What the slide switch means. Lever up (MODE low) and lever down (MODE
-// high). Up = auto catch and spin with no vibration, down = manual with
-// vibration. Change these six lines to give the positions other jobs.
+// high). Jack, 2026-11-18: "when in the up position, fully auto spin and
+// throw with no vibration, when in the down position, its manual with
+// vibration". Change these six lines to give the positions other jobs.
 static constexpr uint8_t PP_GOPLUS_LEVER_UP_CATCH = 1;      // PP_CATCH_ALL
 static constexpr bool PP_GOPLUS_LEVER_UP_SPIN = true;
 static constexpr bool PP_GOPLUS_LEVER_UP_VIBRATE = false;
@@ -105,6 +106,32 @@ static constexpr uint32_t PP_BOARD_PIN_BTN2_RAW = 10;  // P0.10
 static constexpr int8_t PP_BOARD_TX_POWER_DBM = 8;
 // Whether the Plus module has the REG1 DC-DC inductor is not confirmed, and
 // switching to DC-DC without it stops the chip, so this build keeps the LDO.
+static constexpr bool PP_BOARD_DCDC_REG1 = false;
+#elif defined(PP_BOARD_MESHPOCKET)
+// Heltec MeshPocket (board HT-n5262, nRF52840) with its 2.13" SSD1680 e-ink
+// (pp_board_meshpocket.cpp, pp_eink.*). One user button on P1.10; the e-ink
+// shows status, so the single LED (P0.13) is left off. The display pins are
+// handled with raw nRF GPIO inside pp_eink, so only the button needs naming
+// here. The button is read with raw GPIO in the board file too; the Arduino
+// aliases below are inert placeholders that keep the shared code compiling.
+//   button click        -> refresh the e-ink screen now
+//   button double-click  -> next mode: AUTO / CATCH / SPIN
+//   button hold 5 s      -> wipe pairing (pp_app_lifecycle, raw P1.10)
+static constexpr uint8_t PP_BOARD_PIN_LED = LED_RED;   // unused, kept off
+static constexpr uint8_t PP_BOARD_PIN_CATCH = 7;       // inert alias (see above)
+static constexpr uint8_t PP_BOARD_PIN_BTN1 = PP_BOARD_PIN_CATCH;
+static constexpr uint8_t PP_BOARD_PIN_BTN2 = PP_BOARD_PIN_CATCH;
+// Raw nRF pins for the System OFF wake list and the 5 s wipe: the real
+// button is P1.10 = 32 + 10 = 42.
+static constexpr uint32_t PP_BOARD_PIN_CATCH_RAW = 32 + 10;  // P1.10
+static constexpr uint32_t PP_BOARD_PIN_BTN1_RAW = PP_BOARD_PIN_CATCH_RAW;
+static constexpr uint32_t PP_BOARD_PIN_BTN2_RAW = PP_BOARD_PIN_CATCH_RAW;
+// The nRF52840 sends at up to +8 dBm.
+static constexpr int8_t PP_BOARD_TX_POWER_DBM = 8;
+// The MeshPocket runs Meshtastic with the DC-DC regulator on, so the REG1
+// inductor is fitted; this build still starts on the LDO for a safe first
+// bring-up (switching to DC-DC without the inductor stops the chip). Flip to
+// true once confirmed for lower radio current.
 static constexpr bool PP_BOARD_DCDC_REG1 = false;
 #else
 // Arduino pin numbers (Seeed XIAO nRF52840 variant).
@@ -142,9 +169,14 @@ static constexpr bool PP_BOARD_DCDC_REG1 = true;
   // 3V3, each cathode pulled low to light). The board routes red D3, green
   // D10, blue D2 (hardware/carrier, rgb_led.py). Change these three lines if
   // the board's lanes change.
-  static constexpr uint8_t PP_RGB_PIN_R = 3;    // D3  = P0.29
-  static constexpr uint8_t PP_RGB_PIN_G = 10;   // D10 = P1.15
-  static constexpr uint8_t PP_RGB_PIN_B = 2;    // D2  = P0.28
+  // Remapped 2026-11-24 for the EKINGLUX E6C1209RGBC3UDA substitute LED, whose
+  // die-to-corner order differs from the Kingbright AAA3528 the footprint was
+  // drawn for. Verified on Jack's board by the per-channel blink test: red die
+  // sits on D10, blue on D3, green on D2. For a board built with the Kingbright
+  // part, revert to R=3, G=10, B=2 (matching hardware/carrier/rgb_led.py).
+  static constexpr uint8_t PP_RGB_PIN_R = 10;   // D10 = P1.15 -> red die
+  static constexpr uint8_t PP_RGB_PIN_G = 2;    // D2  = P0.28 -> green die
+  static constexpr uint8_t PP_RGB_PIN_B = 3;    // D3  = P0.29 -> blue die
   static constexpr int PP_RGB_ON = LOW;
   static constexpr int PP_RGB_OFF = HIGH;
 #endif

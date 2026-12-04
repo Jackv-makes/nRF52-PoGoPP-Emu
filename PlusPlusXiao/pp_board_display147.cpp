@@ -1,6 +1,6 @@
 // Seeed XIAO 1.47" IPS touch display (nRF52840 Plus), -DPP_BOARD_DISPLAY147.
 //
-// Controls:
+// Controls (Jack, 2026-11-18: "A = catch, B = mode"):
 //   A (USR1, D19)  click       -> manual catch/spin press when connected;
 //                                 while disconnected, fast advertising
 //   A              double-tap  -> lock / unlock B and the touch screen
@@ -12,12 +12,13 @@
 //   touch: mode card = same as B; banner while disconnected = fast
 //          advertising. A tap on a dark screen only wakes it.
 //
-// Locked, B and taps only show LOCKED and the 5 s wipe is off, so nothing
-// gets changed by accident. A still presses. A single click waits
-// kDoubleTapMs to see whether a second one follows.
+// Locked (Jack, 2026-11-21: "so I don't accidentally change settings"), B
+// and taps only show LOCKED, and the 5 s wipe is off. A still presses. A
+// single click waits kDoubleTapMs to see whether a second one follows.
 //
-// Catching is all or nothing and presses always go at the normal pace:
-// this build has no "new Pokemon only" filter and no fast press speed.
+// Catching is all or nothing and presses go at the normal pace: the "new
+// Pokemon only" filter and the fast press speed were taken out (Jack,
+// 2026-11-18).
 //
 // The screen (pp_ui147) shows the link, the battery, the last event, the
 // mode, the counters and how long the phone has been connected. It goes dark 30 s after the last button, tap or
@@ -598,7 +599,7 @@ void ppBoardOnEvent(PPLedEvent evt, const char* label)
     case PP_LED_CAUGHT: ++gCountCaught; showBanner(PP_UI_BANNER_CAUGHT, kBannerMs); break;
     case PP_LED_FLED: ++gCountFled; showBanner(PP_UI_BANNER_FLED, kBannerMs); break;
     case PP_LED_ITEMS: ++gCountSpins; showBanner(PP_UI_BANNER_ITEMS, kBannerMs); break;
-    // The app turned a spin down (a stop on cool-down, say): nothing to fix.
+    // The app turned a spin down (cool-down, too far away): nothing to fix.
     case PP_LED_SPIN_FAILED: showBanner(PP_UI_BANNER_NO_SPIN, kBannerMs); break;
     // Warnings want action in the game: they light the screen.
     case PP_LED_BALLS_EMPTY: showBanner(PP_UI_BANNER_NO_BALLS, kWarningBannerMs); screenWake(); break;
