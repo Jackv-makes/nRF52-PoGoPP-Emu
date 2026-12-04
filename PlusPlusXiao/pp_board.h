@@ -129,10 +129,9 @@ static constexpr uint32_t PP_BOARD_PIN_BTN2_RAW = PP_BOARD_PIN_CATCH_RAW;
 // The nRF52840 sends at up to +8 dBm.
 static constexpr int8_t PP_BOARD_TX_POWER_DBM = 8;
 // The MeshPocket runs Meshtastic with the DC-DC regulator on, so the REG1
-// inductor is fitted; this build still starts on the LDO for a safe first
-// bring-up (switching to DC-DC without the inductor stops the chip). Flip to
-// true once confirmed for lower radio current.
-static constexpr bool PP_BOARD_DCDC_REG1 = false;
+// inductor is fitted. Enabled here (after the SoftDevice is up, in
+// pp_app_lifecycle) for lower supply current, especially during radio TX.
+static constexpr bool PP_BOARD_DCDC_REG1 = true;
 #else
 // Arduino pin numbers (Seeed XIAO nRF52840 variant).
 static constexpr uint8_t PP_BOARD_PIN_LED = 4;     // D4 = P0.04

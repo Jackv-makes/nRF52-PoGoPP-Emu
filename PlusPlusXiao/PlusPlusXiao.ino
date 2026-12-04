@@ -42,7 +42,7 @@ static const char BUILD_TAG[] = "donor-serviceflow-v190-serviceb-parity-0517-gop
 #elif defined(PP_BOARD_DISPLAY147)
 static const char BUILD_TAG[] = "donor-serviceflow-v190-serviceb-parity-0517-xiao-display147-v0.9";
 #elif defined(PP_BOARD_MESHPOCKET)
-static const char BUILD_TAG[] = "donor-serviceflow-v190-serviceb-parity-0517-meshpocket-eink-v0.6";
+static const char BUILD_TAG[] = "donor-serviceflow-v190-serviceb-parity-0517-meshpocket-eink-v0.8";
 #elif defined(PP_BOARD_BARE)
 static const char BUILD_TAG[] = "donor-serviceflow-v190-serviceb-parity-0517-xiao-bare-v0.1.6";
 #elif defined(PP_BOARD_CARRIER_RGB)

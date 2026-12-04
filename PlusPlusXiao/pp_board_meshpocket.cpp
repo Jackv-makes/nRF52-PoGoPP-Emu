@@ -612,6 +612,56 @@ static void serviceConsole(const BoardRefs& refs, bool connected, bool authentic
   }
 }
 
+// ---------------- LoRa radio (SX1262) sleep ----------------
+// This firmware never uses the MeshPocket's SX1262. Left alone it idles in its
+// reset-default standby (~0.6 mA). We bit-bang one SetSleep command over the
+// LoRa SPI0 bus at boot so it drops to its sleep current (~1 uA) instead. Pins
+// from Meshtastic's HT-n5262 variant; this is a separate bus from the e-ink.
+static constexpr uint32_t PP_LORA_CS    = 26;   // P0.26
+static constexpr uint32_t PP_LORA_SCK   = 4;    // P0.04
+static constexpr uint32_t PP_LORA_MOSI  = 5;    // P0.05
+static constexpr uint32_t PP_LORA_RESET = 12;   // P0.12
+static constexpr uint32_t PP_LORA_BUSY  = 15;   // P0.15
+
+// Keep the bit-bang clock well under the SX1262's 16 MHz limit.
+static inline void loraClkDelay() { for (volatile int i = 0; i < 4; ++i) {} }
+
+static void loraWrite(uint8_t b)
+{
+  for (int i = 7; i >= 0; --i) {
+    if (b & (1u << i)) nrf_gpio_pin_set(PP_LORA_MOSI);
+    else               nrf_gpio_pin_clear(PP_LORA_MOSI);
+    nrf_gpio_pin_set(PP_LORA_SCK);     // SPI mode 0: sampled on the rising edge
+    loraClkDelay();
+    nrf_gpio_pin_clear(PP_LORA_SCK);
+    loraClkDelay();
+  }
+}
+
+// Reset the SX1262 to a known state, then command cold sleep. Nothing wakes it
+// afterwards (CS stays high and no other code drives the bus), so one call does
+// it. DIO1/DIO2/DIO3 are left untouched: DIO3 drives the TCXO from the chip and
+// must not be driven by the CPU.
+static void loraSleep()
+{
+  nrf_gpio_cfg_output(PP_LORA_CS);    nrf_gpio_pin_set(PP_LORA_CS);      // idle high
+  nrf_gpio_cfg_output(PP_LORA_SCK);   nrf_gpio_pin_clear(PP_LORA_SCK);   // mode 0 idle low
+  nrf_gpio_cfg_output(PP_LORA_MOSI);  nrf_gpio_pin_clear(PP_LORA_MOSI);
+  nrf_gpio_cfg_output(PP_LORA_RESET);
+  nrf_gpio_cfg_input(PP_LORA_BUSY, NRF_GPIO_PIN_NOPULL);
+
+  nrf_gpio_pin_clear(PP_LORA_RESET);  delay(2);
+  nrf_gpio_pin_set(PP_LORA_RESET);    delay(5);
+  uint32_t t0 = millis();
+  while (nrf_gpio_pin_read(PP_LORA_BUSY) && (millis() - t0) < 50) { }   // wait ready
+
+  nrf_gpio_pin_clear(PP_LORA_CS);
+  loraWrite(0x84);   // SetSleep
+  loraWrite(0x00);   // cold start, no RTC wake -> lowest power
+  nrf_gpio_pin_set(PP_LORA_CS);
+  Serial.println("SX1262 LoRa radio put to sleep");
+}
+
 }  // namespace
 
 // ---------------- public API ----------------
@@ -622,6 +672,8 @@ void ppBoardInit()
   nrf_gpio_cfg_output(PP_LED_PIN_RAW);
   nrf_gpio_pin_set(PP_LED_PIN_RAW);   // off (active low)
   nrf_gpio_cfg_input(PP_BOARD_PIN_CATCH_RAW, NRF_GPIO_PIN_PULLUP);
+
+  loraSleep();   // the LoRa radio is unused on this build; sleep it (~0.6 mA saved)
 
   Bluefruit.autoConnLed(false);
   randomSeed(micros());
@@ -734,7 +786,11 @@ void ppBoardTick(const BoardRefs& refs)
   } else {
     uint8_t c = pollButton(gBtn);
     if (c == 1) {
-      if (gClickPending) { gClickPending = false; actNextMode(); }   // double
+      if (gClickPending) {                                           // double
+        gClickPending = false;
+        actNextMode();
+        gManualRefresh = true;   // show the new mode now, don't wait for auto
+      }
       else { gClickPending = true; gClickAt = now; }
     }
     if (gClickPending && !gBtn.stable && (now - gClickAt) > kDoubleTapMs) {

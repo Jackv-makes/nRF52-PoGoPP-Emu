@@ -68,7 +68,7 @@ over it, that is on you. Getting the keys means opening your Plus+ and reading
 a 1.8 V flash chip, and if that kills it, that is on you too. I've only tested
 this on my own boards, with the material from my own Plus+.
 
-The documentation here was written with help from AI. If
+The firmware and the documentation here were written with help from AI. If
 something in the text doesn't match the code, trust the code and let me know.
 
 ## License
